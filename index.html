@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="분야와 제목으로 찾아보는 정책 공지 10건"
+    />
+    <title>정책 공지 찾기</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #17211b;
+        --muted: #66736a;
+        --line: #dfe6df;
+        --paper: #f7f8f4;
+        --card: #ffffff;
+        --green: #215f47;
+        --green-soft: #e2efe8;
+        --accent: #d9a441;
+        --shadow: 0 14px 34px rgba(31, 63, 47, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        background:
+          radial-gradient(circle at 15% 0%, #eef5ea 0, transparent 32rem),
+          var(--paper);
+        color: var(--ink);
+        font-family:
+          Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      .page {
+        width: min(1180px, calc(100% - 40px));
+        margin: 0 auto;
+        padding: 64px 0 80px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 18px;
+        color: var(--green);
+        font-size: 0.82rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+      }
+
+      .eyebrow::before {
+        width: 22px;
+        height: 2px;
+        background: var(--accent);
+        content: "";
+      }
+
+      h1 {
+        max-width: 760px;
+        margin: 0;
+        font-family: Georgia, "Noto Serif KR", serif;
+        font-size: clamp(2.35rem, 6vw, 5.2rem);
+        font-weight: 600;
+        letter-spacing: -0.055em;
+        line-height: 0.98;
+      }
+
+      .intro {
+        max-width: 650px;
+        margin: 24px 0 0;
+        color: var(--muted);
+        font-size: 1.02rem;
+        line-height: 1.7;
+      }
+
+      .controls {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 230px;
+        gap: 12px;
+        margin: 44px 0 22px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.84);
+        box-shadow: 0 10px 30px rgba(31, 63, 47, 0.05);
+        backdrop-filter: blur(10px);
+      }
+
+      .field {
+        position: relative;
+      }
+
+      .field label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+      }
+
+      input,
+      select {
+        width: 100%;
+        min-height: 52px;
+        border: 1px solid transparent;
+        border-radius: 11px;
+        outline: none;
+        background: var(--paper);
+        color: var(--ink);
+      }
+
+      input {
+        padding: 0 18px;
+      }
+
+      select {
+        padding: 0 42px 0 16px;
+        cursor: pointer;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: var(--green);
+        box-shadow: 0 0 0 3px rgba(33, 95, 71, 0.12);
+      }
+
+      .result-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 0 2px 18px;
+      }
+
+      #resultCount {
+        margin: 0;
+        font-weight: 800;
+      }
+
+      #resetButton {
+        border: 0;
+        background: transparent;
+        color: var(--green);
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      #resetButton:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .card {
+        position: relative;
+        min-height: 224px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: var(--card);
+        padding: 24px;
+        box-shadow: var(--shadow);
+        animation: enter 420ms ease both;
+      }
+
+      .card::after {
+        position: absolute;
+        right: -36px;
+        bottom: -52px;
+        width: 130px;
+        height: 130px;
+        border: 22px solid var(--green-soft);
+        border-radius: 50%;
+        content: "";
+      }
+
+      .card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        min-height: 30px;
+        border-radius: 999px;
+        background: var(--green-soft);
+        padding: 0 12px;
+        color: var(--green);
+        font-size: 0.8rem;
+        font-weight: 800;
+      }
+
+      .number {
+        color: #a1aaa3;
+        font-family: Georgia, serif;
+        font-size: 0.84rem;
+      }
+
+      .card h2 {
+        position: relative;
+        z-index: 1;
+        max-width: 88%;
+        margin: 26px 0 28px;
+        font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+        line-height: 1.35;
+        letter-spacing: -0.035em;
+      }
+
+      .meta {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 8px 14px;
+        margin: 0;
+        font-size: 0.91rem;
+      }
+
+      .meta dt {
+        color: var(--muted);
+      }
+
+      .meta dd {
+        margin: 0;
+        font-weight: 700;
+      }
+
+      .meta a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .meta a:hover {
+        color: var(--green);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .empty {
+        grid-column: 1 / -1;
+        padding: 72px 20px;
+        border: 1px dashed #bfc9c1;
+        border-radius: 20px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 720px) {
+        .page {
+          width: min(100% - 28px, 1180px);
+          padding-top: 42px;
+        }
+
+        .controls,
+        .cards {
+          grid-template-columns: 1fr;
+        }
+
+        .controls {
+          margin-top: 34px;
+        }
+
+        .card {
+          min-height: 210px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .card {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <p class="eyebrow">POLICY NOTICE BOARD</p>
+      <h1>필요한 정책 공지를<br />한눈에 찾으세요.</h1>
+      <p class="intro">
+        정책 공지 10건을 제목과 분야로 검색하고, 담당 부서와 연락처를 바로
+        확인할 수 있습니다.
+      </p>
+
+      <section class="controls" aria-label="공지 검색 및 필터">
+        <div class="field">
+          <label for="searchInput">제목 또는 분야 검색</label>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="제목 또는 분야를 검색하세요"
+            autocomplete="off"
+          />
+        </div>
+        <div class="field">
+          <label for="categorySelect">분야 선택</label>
+          <select id="categorySelect">
+            <option value="전체">전체 분야</option>
+          </select>
+        </div>
+      </section>
+
+      <div class="result-bar">
+        <p id="resultCount" aria-live="polite">결과 10건</p>
+        <button id="resetButton" type="button">검색 초기화</button>
+      </div>
+
+      <section id="cardList" class="cards" aria-label="정책 공지 목록"></section>
+    </main>
+
+    <script>
+      const policyNotices = [
+        { id: 1, 분야: "행정혁신", 제목: "디지털혁신 우수사례 공모", 담당과: "디지털혁신과", 연락처: "044-205-1234" },
+        { id: 2, 분야: "안전관리", 제목: "여름철 폭우 대비 안전점검", 담당과: "재난관리정책과", 연락처: "044-205-2345" },
+        { id: 3, 분야: "민원서비스", 제목: "통합민원포털 개편 안내", 담당과: "민원혁신과", 연락처: "044-205-3456" },
+        { id: 4, 분야: "청렴윤리", 제목: "공직자 청렴교육 정례화", 담당과: "감사담당관실", 연락처: "044-205-4567" },
+        { id: 5, 분야: "행정혁신", 제목: "공공서비스 사용자 만족도 조사", 담당과: "정책기획관실", 연락처: "044-205-5678" },
+        { id: 6, 분야: "교육훈련", 제목: "하반기 신규 공무원 합동연수", 담당과: "인재개발과", 연락처: "044-205-6789" },
+        { id: 7, 분야: "국제협력", 제목: "OECD 디지털정부 워크숍", 담당과: "국제협력담당관실", 연락처: "044-205-7890" },
+        { id: 8, 분야: "민원서비스", 제목: "모바일 신분증 발급 확대", 담당과: "디지털혁신과", 연락처: "044-205-8901" },
+        { id: 9, 분야: "안전관리", 제목: "학교 안전점검 결과 발표", 담당과: "안전관리과", 연락처: "044-205-9012" },
+        { id: 10, 분야: "행정혁신", 제목: "공공데이터 개방 우수기관 시상", 담당과: "데이터정책과", 연락처: "044-205-0123" }
+      ];
+
+      const searchInput = document.querySelector("#searchInput");
+      const categorySelect = document.querySelector("#categorySelect");
+      const resultCount = document.querySelector("#resultCount");
+      const cardList = document.querySelector("#cardList");
+      const resetButton = document.querySelector("#resetButton");
+
+      const categories = [...new Set(policyNotices.map((notice) => notice.분야))]
+        .sort((a, b) => a.localeCompare(b, "ko"));
+
+      categories.forEach((category) => {
+        const option = document.createElement("option");
+        option.value = category;
+        option.textContent = category;
+        categorySelect.append(option);
+      });
+
+      const escapeHtml = (value) =>
+        String(value).replace(/[&<>"']/g, (character) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        })[character]);
+
+      function render() {
+        const keyword = searchInput.value.trim().toLocaleLowerCase("ko");
+        const category = categorySelect.value;
+
+        const filtered = policyNotices.filter((notice) => {
+          const matchesKeyword =
+            !keyword ||
+            notice.제목.toLocaleLowerCase("ko").includes(keyword) ||
+            notice.분야.toLocaleLowerCase("ko").includes(keyword);
+          const matchesCategory =
+            category === "전체" || notice.분야 === category;
+          return matchesKeyword && matchesCategory;
+        });
+
+        resultCount.textContent = `결과 ${filtered.length}건`;
+
+        if (!filtered.length) {
+          cardList.innerHTML =
+            '<div class="empty">조건에 맞는 정책 공지가 없습니다.<br />검색어나 분야를 바꿔보세요.</div>';
+          return;
+        }
+
+        cardList.innerHTML = filtered.map((notice, index) => `
+          <article class="card" style="animation-delay: ${index * 35}ms">
+            <div class="card-top">
+              <span class="tag">${escapeHtml(notice.분야)}</span>
+              <span class="number">NO. ${String(notice.id).padStart(2, "0")}</span>
+            </div>
+            <h2>${escapeHtml(notice.제목)}</h2>
+            <dl class="meta">
+              <dt>담당과</dt>
+              <dd>${escapeHtml(notice.담당과)}</dd>
+              <dt>연락처</dt>
+              <dd><a href="tel:${escapeHtml(notice.연락처)}">${escapeHtml(notice.연락처)}</a></dd>
+            </dl>
+          </article>
+        `).join("");
+      }
+
+      searchInput.addEventListener("input", render);
+      categorySelect.addEventListener("change", render);
+      resetButton.addEventListener("click", () => {
+        searchInput.value = "";
+        categorySelect.value = "전체";
+        render();
+        searchInput.focus();
+      });
+
+      render();
+    </script>
+  </body>
+</html>
